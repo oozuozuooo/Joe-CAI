@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>佐佐 · 个人简历</title>
+  <style>
+    /* ========== 基础重置 & 暖米黄基调 ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* 暖米黄调色板（与首页一致） */
+      --bg-page: #faf6ee;          /* 页面底色：暖米黄 */
+      --bg-card: #fffdf8;          /* 卡片：偏暖的米白 */
+      --bg-nav: #f5efe3;           /* 导航栏：浅米黄 */
+      --border-soft: #e8ddcc;      /* 柔和米色边框 */
+      --border-hover: #d8c8b2;     /* 悬停边框 */
+      --text-main: #3f352a;        /* 暖灰棕正文 */
+      --text-heading: #2b2219;     /* 深棕标题 */
+      --text-muted: #8a7d6b;       /* 辅助棕灰 */
+      --accent: #b8860b;           /* 暖金点缀（深金棕） */
+      --accent-soft: #f5e7cf;      /* 浅金米色 */
+      --btn-bg: #3f352a;           /* 按钮：深暖棕 */
+      --btn-hover: #5a4a3a;        /* 按钮悬停 */
+      --shadow-soft: 0 8px 24px rgba(120, 90, 50, 0.06);
+      --shadow-hover: 0 16px 32px rgba(120, 90, 50, 0.10);
+      --radius-card: 14px;
+      --radius-page: 18px;
+      color-scheme: light;
+    }
+
+    /* ========== 深色模式变量 ========== */
+    body.dark-mode {
+      --bg-page: #1a1712;
+      --bg-card: #26211a;
+      --bg-nav: #211d17;
+      --border-soft: #3a332a;
+      --border-hover: #4f463a;
+      --text-main: #e8e0d4;
+      --text-heading: #faf3e8;
+      --text-muted: #a89883;
+      --accent: #d9a441;
+      --accent-soft: #3a2f1e;
+      --btn-bg: #d9a441;
+      --btn-hover: #e8b455;
+      --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-main);
+      padding: 28px 20px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* ---------- 顶部导航（与首页风格统一） ---------- */
+    .site-nav-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .site-nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .site-nav .logo {
+      font-size: 1.6rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-heading);
+      text-decoration: none;
+    }
+
+    .site-nav .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .site-nav .nav-links a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 500;
+      transition: color 0.2s, border-color 0.2s;
+      font-size: 1rem;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+    }
+
+    .site-nav .nav-links a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .site-nav .nav-links a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 为固定导航栏腾出空间 */
+    body {
+      padding-top: 86px;
+    }
+
+    .resume {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: var(--radius-page);
+      padding: 40px 38px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* ========== 右上角控制区（语言 + 主题） ========== */
+    .top-controls {
+      position: fixed;
+      top: 86px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 8px 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+    }
+
+    .lang-switch:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-hover);
+    }
+
+    .lang-switch:active {
+      transform: translateY(0);
+    }
+
+    /* 主题切换小开关 */
+    .theme-switch {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--accent);
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .theme-switch:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-hover);
+    }
+
+    .theme-switch:active {
+      transform: translateY(0);
+    }
+
+    /* 中英文内容显隐控制 */
+    .lang-en .zh-text { display: none !important; }
+    .lang-zh .en-text { display: none !important; }
+    body.lang-zh .en-text { display: none !important; }
+    body.lang-zh .zh-text { display: inline; }
+
+    /* ========== 区块通用 ========== */
+    .section {
+      margin-bottom: 36px;
+    }
+
+    .section:last-of-type {
+      margin-bottom: 24px;
+    }
+
+    /* 区块标题：第二层级 */
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: color 0.3s ease;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 3px;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease;
+    }
+
+    .section-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-soft);
+      margin-left: 4px;
+      transition: background-color 0.3s ease;
+    }
+
+    /* ========== 顶部门面区 ========== */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 32px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border-soft);
+      transition: border-color 0.3s ease;
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 3px solid var(--bg-card);
+      box-shadow: 0 4px 16px rgba(120, 90, 50, 0.10);
+      background-color: var(--accent-soft);
+      transition: border-color 0.3s ease;
+    }
+
+    .header-text {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* 大标题：第一层级 */
+    .header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-heading);
+      margin-bottom: 8px;
+      line-height: 1.15;
+      transition: color 0.3s ease;
+    }
+
+    .header .tagline {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      line-height: 1.55;
+      padding-left: 1px;
+      transition: color 0.3s ease;
+    }
+
+    /* ========== 个人优势：三张并列卡片 ========== */
+    .advantages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .advantage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+      height: 100%;
+    }
+
+    .advantage-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--border-hover);
+    }
+
+    .advantage-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: color 0.3s ease;
+    }
+
+    .advantage-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 8px;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease;
+    }
+
+    .advantage-desc {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.65;
+      display: block;
+      overflow: visible;
+      transition: color 0.3s ease;
+    }
+
+    /* ========== 工作经历：时间轴 ========== */
+    .experience-timeline {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .experience-timeline::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: var(--accent-soft);
+      border-radius: 2px;
+      transition: background-color 0.3s ease;
+    }
+
+    .exp-item {
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .exp-item::before {
+      content: "";
+      position: absolute;
+      left: -28px;
+      top: 7px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 3px var(--bg-card);
+      z-index: 1;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .exp-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .company {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-heading);
+      line-height: 1.4;
+      transition: color 0.3s ease;
+    }
+
+    .exp-header .period {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: auto;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.3s ease;
+    }
+
+    .position {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 14px;
+      transition: color 0.3s ease;
+    }
+
+    .duty-list {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .duty-list li {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      line-height: 1.75;
+      margin-bottom: 12px;
+      padding-left: 20px;
+      position: relative;
+      transition: color 0.3s ease;
+    }
+
+    .duty-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .duty-list li::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 11px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.55;
+      transition: background-color 0.3s ease;
+    }
+
+    /* ========== 底部联系方式 ========== */
+    .contact {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 20px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      transition: border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .contact-label {
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+
+    .contact a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      word-break: break-all;
+      transition: color 0.2s ease;
+    }
+
+    .contact a:hover {
+      color: var(--btn-hover);
+      text-decoration: underline;
+    }
+
+    /* ========== 滚动淡入 ========== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== 手机端适配 ========== */
+    @media (max-width: 640px) {
+      body {
+        padding: 16px 14px;
+        padding-top: 78px;
+        font-size: 16px;
+      }
+
+      .site-nav {
+        padding: 10px 16px;
+      }
+      .site-nav .logo {
+        font-size: 1.4rem;
+      }
+      .site-nav .nav-links {
+        gap: 18px;
+      }
+      .site-nav .nav-links a {
+        font-size: 0.9rem;
+      }
+
+      .top-controls {
+        top: 68px;
+        right: 12px;
+        gap: 8px;
+      }
+
+      .lang-switch {
+        padding: 7px 14px;
+        font-size: 0.85rem;
+      }
+
+      .theme-switch {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+      }
+
+      .resume {
+        padding: 28px 20px;
+        border-radius: 16px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+        padding-bottom: 26px;
+        margin-bottom: 28px;
+      }
+
+      .avatar {
+        width: 108px;
+        height: 108px;
+      }
+
+      .header-text {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .header h1 {
+        font-size: 2rem;
+      }
+
+      .header .tagline {
+        font-size: 1rem;
+      }
+
+      .section {
+        margin-bottom: 30px;
+      }
+
+      /* 优势卡片：手机上自动竖排 */
+      .advantages-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .advantage-card {
+        padding: 18px 18px;
+      }
+
+      .advantage-desc {
+        font-size: 1rem;
+      }
+
+      .section-title {
+        font-size: 1.1rem;
+        margin-bottom: 16px;
+      }
+
+      /* 经历时间轴：收紧左侧留白 */
+      .experience-timeline {
+        padding-left: 24px;
+      }
+
+      .exp-item::before {
+        left: -24px;
+        width: 9px;
+        height: 9px;
+      }
+
+      .exp-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+
+      .exp-header .period {
+        margin-left: 0;
+        align-self: flex-start;
+        font-size: 0.85rem;
+      }
+
+      .company {
+        font-size: 1.02rem;
+      }
+
+      .position {
+        font-size: 1rem;
+        margin-bottom: 12px;
+      }
+
+      .duty-list li {
+        font-size: 1rem;
+        line-height: 1.8;
+        margin-bottom: 14px;
+      }
+
+      .contact {
+        font-size: 1rem;
+        padding-top: 18px;
+      }
+    }
+
+    /* 极小屏微调 */
+    @media (max-width: 360px) {
+      body {
+        padding: 12px 10px;
+        padding-top: 72px;
+      }
+
+      .resume {
+        padding: 22px 16px;
+      }
+
+      .avatar {
+        width: 92px;
+        height: 92px;
+      }
+
+      .header h1 {
+        font-size: 1.75rem;
+      }
+
+      .duty-list li {
+        padding-left: 18px;
+      }
+    }
+
+    /* 减少动效偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .advantage-card {
+        transition: none;
+      }
+    }
+
+    /* ============================================================
+       打印 / 导出 PDF 专用样式
+       目标：A4 纸面整洁、区块不跨页断裂、去掉交互控件与阴影
+       ============================================================ */
+    @media print {
+      /* 强制以浅色主题输出，避免深色背景浪费墨水且影响阅读 */
+      body,
+      body.dark-mode {
+        --bg-page: #ffffff;
+        --bg-card: #ffffff;
+        --bg-nav: #ffffff;
+        --border-soft: #d3dce5;
+        --border-hover: #d3dce5;
+        --text-main: #1f2a36;
+        --text-heading: #0f1a24;
+        --text-muted: #5f6f7e;
+        --accent: #b8860b;
+        --accent-soft: #f0e6d6;
+        --btn-bg: #3f352a;
+        --btn-hover: #1f4e79;
+        --shadow-soft: none;
+        --shadow-hover: none;
+        color-scheme: light;
+        background: #ffffff !important;
+        padding: 0;
+        font-size: 11.5pt;
+        line-height: 1.55;
+      }
+
+      /* 确保颜色打印准确 */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* 隐藏所有交互控件与装饰动效 */
+      .site-nav-wrapper,
+      .top-controls,
+      .lang-switch,
+      .theme-switch {
+        display: none !important;
+      }
+
+      /* 页面容器：去掉阴影、圆角，铺满纸张宽度 */
+      .resume {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        border: none;
+        background: #ffffff !important;
+      }
+
+      /* 所有区块：避免跨页断裂，保留页边距 */
+      .section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 22pt;
+      }
+
+      /* 顶部区域：保持名片感但更紧凑 */
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 20pt;
+        padding-bottom: 18pt;
+        margin-bottom: 22pt;
+        border-bottom: 1px solid var(--border-soft);
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .avatar {
+        width: 88pt;
+        height: 88pt;
+        border: 2px solid #e6ecf2;
+        box-shadow: none;
+      }
+
+      .header h1 {
+        font-size: 24pt;
+        margin-bottom: 4pt;
+      }
+
+      .header .tagline {
+        font-size: 11pt;
+      }
+
+      /* 标题层级在打印时保持清晰 */
+      .section-title {
+        font-size: 13pt;
+        margin-bottom: 12pt;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .section-title::before {
+        width: 3.5pt;
+        height: 14pt;
+      }
+
+      /* 优势卡片：打印时改为上下排列，避免窄列文字挤压 */
+      .advantages-grid {
+        display: block;
+      }
+
+      .advantage-card {
+        display: block;
+        margin-bottom: 12pt;
+        padding: 12pt 14pt;
+        box-shadow: none;
+        border: 1px solid var(--border-soft);
+        border-radius: 8pt;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .advantage-card:last-child {
+        margin-bottom: 0;
+      }
+
+      .advantage-card:hover {
+        transform: none;
+        box-shadow: none;
+      }
+
+      .advantage-title {
+        font-size: 11.5pt;
+        margin-bottom: 6pt;
+      }
+
+      .advantage-desc {
+        font-size: 10.5pt;
+        line-height: 1.6;
+      }
+
+      /* 工作经历：时间轴保留但调整间距 */
+      .experience-timeline {
+        padding-left: 22pt;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .experience-timeline::before {
+        left: 3pt;
+        width: 1.5pt;
+      }
+
+      .exp-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .exp-item::before {
+        left: -22pt;
+        top: 5pt;
+        width: 8pt;
+        height: 8pt;
+        border-width: 1.5pt;
+        box-shadow: 0 0 0 2pt #ffffff;
+      }
+
+      .exp-header {
+        margin-bottom: 2pt;
+      }
+
+      .company {
+        font-size: 12pt;
+      }
+
+      .exp-header .period {
+        font-size: 9.5pt;
+      }
+
+      .position {
+        font-size: 11pt;
+        margin-bottom: 10pt;
+      }
+
+      .duty-list li {
+        font-size: 10.5pt;
+        line-height: 1.7;
+        margin-bottom: 8pt;
+        padding-left: 16pt;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .duty-list li::before {
+        left: 3pt;
+        top: 8pt;
+        width: 4pt;
+        height: 4pt;
+      }
+
+      /* 底部联系方式 */
+      .contact {
+        font-size: 11pt;
+        padding-top: 14pt;
+        border-top: 1px solid var(--border-soft);
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .contact a {
+        color: var(--accent);
+      }
+
+      /* 打印时去除淡入动效，保证所有内容立即可见 */
+      .fade-in {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+
+      /* 设置打印纸张边距 */
+      @page {
+        margin: 14mm 12mm;
+        size: A4 portrait;
+      }
+    }
+  </style>
+</head>
+<body class="lang-zh">
+
+<!-- 顶部导航（与首页风格统一） -->
+<div class="site-nav-wrapper">
+  <nav class="site-nav">
+    <a href="index.html" class="logo">佐佐</a>
+    <ul class="nav-links">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="简历.html" class="active">简历</a></li>
+      <li><a href="作品.html">作品</a></li>
+      <li><a href="联系我.html">联系我</a></li>
+    </ul>
+  </nav>
+</div>
+
+<!-- 右上角控制区：语言切换 + 主题切换 -->
+<div class="top-controls">
+  <button class="lang-switch" id="langSwitch" aria-label="切换语言 / Switch language">
+    <span class="zh-text">EN</span>
+    <span class="en-text">中文</span>
+  </button>
+  <button class="theme-switch" id="themeSwitch" aria-label="切换深色/浅色模式 / Toggle dark mode">
+    <span id="themeIcon">🌙</span>
+  </button>
+</div>
+
+<main class="resume">
+  <!-- 顶部：姓名 + 头像 + 一句话介绍（名片感） -->
+  <header class="section header fade-in">
+    <img class="avatar" src="zuo.jpg" alt="头像" width="120" height="120">
+    <div class="header-text">
+      <h1>
+        <span class="zh-text">佐佐</span>
+        <span class="en-text">Zuo Zuo</span>
+      </h1>
+      <p class="tagline">
+        <span class="zh-text">具有良好的学习能力和适应能力。</span>
+        <span class="en-text">Strong learning ability and adaptability.</span>
+      </p>
+    </div>
+  </header>
+
+  <!-- 个人优势：三张并列卡片 -->
+  <section class="section fade-in">
+    <h2 class="section-title">
+      <span class="zh-text">个人优势</span>
+      <span class="en-text">Strengths</span>
+    </h2>
+    <div class="advantages-grid">
+      <div class="advantage-card">
+        <div class="advantage-title">
+          <span class="zh-text">硬件基础知识扎实</span>
+          <span class="en-text">Solid Hardware Fundamentals</span>
+        </div>
+        <div class="advantage-desc">
+          <span class="zh-text">具有一定的模电和数电基础，能独立理解电路原理图，熟悉阅读datasheet。</span>
+          <span class="en-text">Solid foundation in analog and digital electronics. Able to independently understand circuit schematics and familiar with reading datasheets.</span>
+        </div>
+      </div>
+      <div class="advantage-card">
+        <div class="advantage-title">
+          <span class="zh-text">EDA工具与布线经验</span>
+          <span class="en-text">EDA Tools & PCB Layout</span>
+        </div>
+        <div class="advantage-desc">
+          <span class="zh-text">熟悉使用Altium Designer软件绘制原理图和双层与四层PCB布线，独立完成电源、USB、以太网等模块布局布线，熟悉使用Multisim进行电路仿真。</span>
+          <span class="en-text">Proficient with Altium Designer for schematic capture and 2/4-layer PCB layout. Independently completed layout & routing for power, USB, Ethernet modules. Familiar with Multisim for circuit simulation.</span>
+        </div>
+      </div>
+      <div class="advantage-card">
+        <div class="advantage-title">
+          <span class="zh-text">英文技术文档阅读</span>
+          <span class="en-text">English Technical Reading</span>
+        </div>
+        <div class="advantage-desc">
+          <span class="zh-text">大学英语四级（CET-4），能快速阅读英文数据手册。</span>
+          <span class="en-text">CET-4 certified. Capable of reading English datasheets quickly and accurately.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工作经历：时间轴 -->
+  <section class="section fade-in">
+    <h2 class="section-title">
+      <span class="zh-text">工作经历</span>
+      <span class="en-text">Experience</span>
+    </h2>
+    <div class="experience-timeline">
+      <div class="exp-item">
+        <div class="exp-header">
+          <span class="company">
+            <span class="zh-text">广州睿阳灯光科技有限公司</span>
+            <span class="en-text">Guangzhou Ruiyang Lighting Technology Co., Ltd.</span>
+          </span>
+          <span class="period">2025.6 – 2026.2</span>
+        </div>
+        <div class="position">
+          <span class="zh-text">硬件工程师助理（实习）</span>
+          <span class="en-text">Hardware Engineer Assistant (Intern)</span>
+        </div>
+        <ul class="duty-list">
+          <li>
+            <span class="zh-text">对成熟产品硬件方案开展逆向分析与原理图还原，拆解核心电路逻辑，输出专业分析文档，为产品迭代提供技术支撑</span>
+            <span class="en-text">Performed reverse analysis and schematic reconstruction of mature product hardware; broke down core circuit logic and produced professional analysis documents to support product iteration.</span>
+          </li>
+          <li>
+            <span class="zh-text">基于逆向分析结果，结合客户需求完成硬件改板设计、元器件选型及BOM清单制作/版本更新，保障物料匹配设计需求</span>
+            <span class="en-text">Based on reverse analysis and customer requirements, completed hardware board redesign, component selection, and BOM creation/version updates to ensure materials matched design needs.</span>
+          </li>
+          <li>
+            <span class="zh-text">对接软件、采购、结构设计团队，同步改板迭代中的技术要点，响应客户需求并及时输出技术反馈与优化方案</span>
+            <span class="en-text">Coordinated with software, procurement, and structural design teams to sync technical points during board iteration; responded to customer needs with timely technical feedback and optimization plans.</span>
+          </li>
+          <li>
+            <span class="zh-text">完成改板后硬件的焊接、测试与调试，使用示波器、万用表等仪器定位并解决供电纹波、接口通信等硬件问题</span>
+            <span class="en-text">Completed soldering, testing, and debugging of redesigned hardware; used oscilloscopes, multimeters, and other instruments to locate and resolve hardware issues such as power ripple and interface communication problems.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部：联系方式 -->
+  <footer class="contact fade-in">
+    <span class="contact-label">
+      <span class="zh-text">邮箱：</span>
+      <span class="en-text">Email: </span>
+    </span>
+    <a href="mailto:752496395@qq.com">752496395@qq.com</a>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    // ========== 滚动淡入 ==========
+    var fadeElements = document.querySelectorAll('.fade-in');
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries, obs) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target); // 淡入后不再重复监听
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -20px 0px'
+      });
+
+      fadeElements.forEach(function (el) {
+        observer.observe(el);
+      });
+    } else {
+      // 兼容不支持 IntersectionObserver 的浏览器：直接显示
+      fadeElements.forEach(function (el) {
+        el.classList.add('visible');
+      });
+    }
+
+    // ========== 语言切换 ==========
+    var body = document.body;
+    var langSwitch = document.getElementById('langSwitch');
+
+    langSwitch.addEventListener('click', function () {
+      if (body.classList.contains('lang-zh')) {
+        body.classList.remove('lang-zh');
+        body.classList.add('lang-en');
+      } else {
+        body.classList.remove('lang-en');
+        body.classList.add('lang-zh');
+      }
+    });
+
+    // ========== 深色/浅色模式切换 + 记忆 ==========
+    var themeSwitch = document.getElementById('themeSwitch');
+    var themeIcon = document.getElementById('themeIcon');
+    var STORAGE_KEY = 'resume-theme'; // 存储键名
+
+    // 应用主题并更新图标
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        body.classList.add('dark-mode');
+        themeIcon.textContent = '☀️'; // 深色模式显示太阳（点击切回浅色）
+      } else {
+        body.classList.remove('dark-mode');
+        themeIcon.textContent = '🌙'; // 浅色模式显示月亮（点击切到深色）
+      }
+    }
+
+    // 初始化：优先读取 localStorage，否则跟随系统偏好
+    var savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      // 隐私模式或禁用 localStorage 时忽略
+    }
+
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      applyTheme(savedTheme);
+    } else {
+      // 没有保存过：跟随系统偏好
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    // 点击切换主题
+    themeSwitch.addEventListener('click', function () {
+      var isDark = body.classList.contains('dark-mode');
+      var newTheme = isDark ? 'light' : 'dark';
+      applyTheme(newTheme);
+      try {
+        localStorage.setItem(STORAGE_KEY, newTheme);
+      } catch (e) {
+        // 写入失败时静默忽略
+      }
+    });
+  })();
+</script>
+</body>
+</html>

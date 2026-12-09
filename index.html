@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>佐佐 · 个人首页</title>
+    <style>
+        /* ---------- 全局重置 & 暖米黄基调 ---------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* 暖米黄调色板 */
+            --bg-page: #faf6ee;          /* 页面底色：暖米黄 */
+            --bg-card: #fffdf8;          /* 卡片：偏暖的米白 */
+            --bg-nav: #f5efe3;           /* 导航栏：浅米黄 */
+            --border-soft: #e8ddcc;      /* 柔和米色边框 */
+            --border-hover: #d8c8b2;     /* 悬停边框 */
+            --text-main: #3f352a;        /* 暖灰棕正文 */
+            --text-heading: #2b2219;     /* 深棕标题 */
+            --text-muted: #8a7d6b;       /* 辅助棕灰 */
+            --accent: #b8860b;           /* 暖金点缀（深金棕） */
+            --accent-soft: #f5e7cf;      /* 浅金米色 */
+            --btn-bg: #3f352a;           /* 按钮：深暖棕 */
+            --btn-hover: #5a4a3a;        /* 按钮悬停 */
+            --shadow-soft: 0 8px 24px rgba(120, 90, 50, 0.06);
+            --shadow-hover: 0 16px 32px rgba(120, 90, 50, 0.10);
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 限制内容宽度，让页面更透气 */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* ---------- 顶部导航 ---------- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-soft);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-heading);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: color 0.2s, border-color 0.2s;
+            font-size: 1rem;
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* 当前页高亮（首页） */
+        .nav-links a.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* ---------- 首屏(门面) ---------- */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: var(--text-heading);
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            margin-bottom: 36px;
+            font-weight: 400;
+            max-width: 600px;
+        }
+
+        /* 圆形照片 */
+        .avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--bg-card);
+            box-shadow: var(--shadow-soft);
+            background: var(--accent-soft);
+            margin-bottom: 32px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .avatar:hover {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* 主按钮 */
+        .btn-primary {
+            display: inline-block;
+            background: var(--btn-bg);
+            color: #fdfaf4;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 14px 36px;
+            border-radius: 40px;
+            font-size: 1.1rem;
+            transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(63, 53, 42, 0.15);
+            border: 1px solid var(--btn-bg);
+        }
+
+        .btn-primary:hover {
+            background: var(--btn-hover);
+            border-color: var(--btn-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(63, 53, 42, 0.20);
+        }
+
+        /* ---------- 精选作品区 ---------- */
+        .featured {
+            padding: 40px 0 60px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 36px;
+            color: var(--text-heading);
+            position: relative;
+        }
+
+        /* 三张卡片并排 */
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        .card {
+            flex: 1 1 260px;
+            max-width: 340px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px 20px 28px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--border-soft);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        /* 作品截图 —— 真实图片，16:9 比例裁剪 */
+        .card-img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            display: block;
+            background: var(--accent-soft);
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-heading);
+            letter-spacing: -0.01em;
+        }
+
+        .card p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 0;
+        }
+
+        /* ---------- 底部 ---------- */
+        .footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-soft);
+            padding: 28px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .footer p {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px 16px;
+        }
+
+        .footer a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted var(--border-hover);
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .footer a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* 移动端微调 */
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 3.8rem;
+            }
+
+            .tagline {
+                font-size: 1.15rem;
+            }
+
+            .avatar {
+                width: 150px;
+                height: 150px;
+            }
+
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .nav-links {
+                gap: 20px;
+                width: 100%;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                max-width: 100%;
+                flex: 1 1 100%;
+            }
+        }
+
+        /* 让占位卡片也能有点击感 */
+        .card:active {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(120, 90, 50, 0.08);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header>
+            <nav class="navbar">
+                <a href="index.html" class="logo">佐佐</a>
+                <ul class="nav-links">
+                    <li><a href="index.html" class="active">首页</a></li>
+                    <li><a href="简历.html">简历</a></li>
+                    <li><a href="作品.html">作品</a></li>
+                    <li><a href="联系我.html">联系我</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <!-- 首屏 / 门面区 -->
+            <section class="hero">
+                <h1>佐佐</h1>
+                <p class="tagline">用 AI 和文字折腾生活的运营人</p>
+                <!-- 圆形照片，图片名 mimi.jpg -->
+                <img class="avatar" src="mimi.jpg" alt="佐佐的照片">
+                <!-- 按钮跳转到作品.html -->
+                <a href="作品.html" class="btn-primary">看看我的作品</a>
+            </section>
+
+            <!-- 精选作品区 -->
+            <section class="featured">
+                <h2 class="section-title">精选作品</h2>
+                <div class="cards">
+                    <!-- 卡片1: 待办清单 → 待办.html -->
+                    <a href="待办.html" class="card">
+                        <img class="card-img" src="待办截图.jpg" alt="待办清单截图">
+                        <h3>待办清单</h3>
+                        <p>每天真正在用的任务工具</p>
+                    </a>
+
+                    <!-- 卡片2: 抽奖工具 → 抽奖.html -->
+                    <a href="抽奖.html" class="card">
+                        <img class="card-img" src="抽奖截图.jpg" alt="抽奖工具截图">
+                        <h3>抽奖工具</h3>
+                        <p>年会现场气氛担当</p>
+                    </a>
+
+                    <!-- 卡片3: 睡眠监测 → 睡眠监测.html -->
+                    <a href="睡眠监测.html" class="card">
+                        <img class="card-img" src="睡眠监测截图.jpg" alt="睡眠监测截图">
+                        <h3>睡眠监测</h3>
+                        <p>实时监测</p>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部版权 & 联系 -->
+        <footer class="footer">
+            <p>
+                <span>© 2026 佐佐</span>
+                <span>📧 <a href="mailto:752496395@qq.com">752496395@qq.com</a></span>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

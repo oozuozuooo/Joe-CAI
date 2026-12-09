@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf6ee">
+<meta name="description" content="MoonSleep 月眠：本地睡眠鼾声与环境声音监测">
+<link rel="manifest" href="manifest.json">
+<title>MoonSleep · 月眠</title>
+<style>
+:root{
+  /* 暖米黄调色板（与首页一致） */
+  --bg-page: #faf6ee;
+  --bg-card: #fffdf8;
+  --bg-nav: #f5efe3;
+  --border-soft: #e8ddcc;
+  --border-hover: #d8c8b2;
+  --text-main: #3f352a;
+  --text-heading: #2b2219;
+  --text-muted: #8a7d6b;
+  --accent: #b8860b;
+  --accent-soft: #f5e7cf;
+  --btn-bg: #3f352a;
+  --btn-hover: #5a4a3a;
+  --shadow-soft: 0 8px 24px rgba(120, 90, 50, 0.06);
+  --shadow-hover: 0 16px 32px rgba(120, 90, 50, 0.10);
+  --good: #3a7a4a;
+  --warn: #b8860b;
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg-page);scroll-behavior:smooth}
+
+body{
+  margin:0;
+  color:var(--text-main);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;
+  background:var(--bg-page);
+  min-height:100vh;
+}
+
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+
+/* ---------- 顶部导航（与首页风格统一） ---------- */
+.site-nav-shell{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:1000;
+  background:var(--bg-nav);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border-soft);
+}
+
+.site-nav-container{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 24px;
+  width:100%;
+}
+
+.site-navbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 0;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.site-logo{
+  font-size:1.6rem;
+  font-weight:600;
+  letter-spacing:-.02em;
+  color:var(--text-heading);
+  text-decoration:none;
+}
+
+.site-nav-links{
+  display:flex;
+  gap:32px;
+  list-style:none;
+  flex-wrap:wrap;
+  margin:0;
+  padding:0;
+}
+
+.site-nav-links a{
+  text-decoration:none;
+  color:var(--text-main);
+  font-weight:500;
+  transition:color .2s, border-color .2s;
+  font-size:1rem;
+  padding:4px 0;
+  border-bottom:2px solid transparent;
+}
+
+.site-nav-links a:hover{
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+}
+
+.site-nav-links a.active{
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+  font-weight:600;
+}
+
+/* 为固定导航腾出空间，保持原有 app 布局不被遮挡 */
+.app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100vh;
+  padding:calc(76px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom));
+  position:relative;
+  overflow:hidden;
+}
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:19px 2px 16px;
+}
+
+.brand{display:flex;gap:10px;align-items:center}
+.logo{
+  width:38px;
+  height:38px;
+  border-radius:14px;
+  background:var(--accent-soft);
+  display:grid;
+  place-items:center;
+  border:1px solid var(--border-soft);
+  font-size:20px;
+}
+.brand strong{font-size:17px;letter-spacing:.3px;color:var(--text-heading)}
+.brand small{
+  display:block;
+  color:var(--text-muted);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-top:2px;
+}
+.icon-btn{
+  width:38px;
+  height:38px;
+  border-radius:13px;
+  background:var(--bg-card);
+  border:1px solid var(--border-soft);
+  color:var(--text-muted);
+  font-size:17px;
+}
+
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.hero{padding:26px 0 12px}
+.hero h1{font-size:30px;line-height:1.3;letter-spacing:-.8px;margin:12px 0 8px;font-weight:650;color:var(--text-heading)}
+.hero p{color:var(--text-muted);font-size:13px;line-height:1.8;margin:0;max-width:330px}
+
+.moon-scene{height:210px;position:relative;display:grid;place-items:center;margin:6px 0 8px}
+.moon-glow{
+  position:absolute;
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(184,134,11,.10) 0%, rgba(184,134,11,.04) 48%, transparent 70%);
+  filter:blur(3px);
+}
+.moon{
+  position:relative;
+  width:112px;
+  height:112px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#fdf3dc,#e8d4a8 70%,#d4b87a);
+  box-shadow:0 0 34px rgba(184,134,11,.18), 0 0 100px rgba(184,134,11,.06);
+  overflow:hidden;
+}
+.moon:after{
+  content:"";
+  position:absolute;
+  width:102px;
+  height:102px;
+  border-radius:50%;
+  background:var(--bg-page);
+  left:34px;
+  top:-13px;
+}
+.star{position:absolute;color:var(--accent);opacity:.5}
+.s1{top:32px;left:17%}
+.s2{top:68px;right:17%;font-size:11px}
+.s3{bottom:26px;left:24%;font-size:10px}
+.s4{top:18px;right:31%;font-size:9px}
+.orbit{
+  position:absolute;
+  width:250px;
+  height:115px;
+  border:1px solid var(--border-soft);
+  border-radius:50%;
+  transform:rotate(-20deg);
+}
+
+.primary{
+  width:100%;
+  padding:17px 18px;
+  border-radius:18px;
+  background:var(--accent);
+  color:#fffdf8;
+  box-shadow:0 8px 20px rgba(184,134,11,.20);
+  font-weight:650;
+  font-size:15px;
+  letter-spacing:.2px;
+  transition:background .2s, transform .12s, box-shadow .2s;
+}
+.primary:hover:not(:disabled){background:#9a7009;box-shadow:0 10px 24px rgba(184,134,11,.28)}
+.primary:active:not(:disabled){transform:scale(.98)}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.secondary{
+  background:var(--bg-card);
+  border:1px solid var(--border-soft);
+  border-radius:14px;
+  padding:12px 15px;
+  color:var(--text-main);
+  transition:background .2s, border-color .2s;
+}
+.secondary:hover{background:var(--accent-soft);border-color:var(--border-hover)}
+.hint{font-size:11px;color:var(--text-muted);text-align:center;line-height:1.7;margin:12px 8px}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border-soft);
+  border-radius:20px;
+  padding:17px;
+  margin:14px 0;
+  box-shadow:var(--shadow-soft);
+}
+.card-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text-heading);
+}
+.muted{color:var(--text-muted)}
+.small{font-size:11px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-grid.three .stat{padding:12px 10px}
+.stat-grid.three .stat .value{font-size:22px}
+.stat{
+  padding:15px;
+  border-radius:16px;
+  background:var(--bg-page);
+  border:1px solid var(--border-soft);
+}
+.stat .value{
+  font-size:25px;
+  font-weight:650;
+  letter-spacing:-.5px;
+  margin:8px 0 4px;
+  color:var(--text-heading);
+}
+.stat .label{font-size:11px;color:var(--text-muted)}
+.pill{font-size:10px;border-radius:30px;padding:6px 9px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--border-soft)}
+
+.status-line{display:flex;align-items:center;gap:8px;color:var(--good);font-size:12px}
+.dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--good);
+  box-shadow:0 0 10px rgba(58,122,74,.3);
+}
+.record-visual{
+  height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+.pulse{
+  width:116px;
+  height:116px;
+  border-radius:50%;
+  background:radial-gradient(circle, var(--accent-soft), transparent 63%);
+  border:1px solid var(--border-hover);
+  display:grid;
+  place-items:center;
+  position:relative;
+}
+.pulse:before,
+.pulse:after{
+  content:"";
+  position:absolute;
+  inset:-13px;
+  border:1px solid var(--border-soft);
+  border-radius:50%;
+  animation:ripple 3s infinite;
+}
+.pulse:after{inset:-27px;animation-delay:1.5s}
+@keyframes ripple{
+  0%{transform:scale(.85);opacity:.8}
+  100%{transform:scale(1.22);opacity:0}
+}
+.pulse span{font-size:34px;color:var(--accent)}
+.timer{
+  font-size:34px;
+  font-weight:650;
+  letter-spacing:1px;
+  text-align:center;
+  margin:0 0 4px;
+  font-variant-numeric:tabular-nums;
+  color:var(--text-heading);
+}
+.wave{width:100%;height:48px;display:block}
+.alert{
+  border:1px solid var(--border-soft);
+  background:var(--accent-soft);
+  color:var(--text-main);
+  border-radius:14px;
+  padding:12px;
+  font-size:11px;
+  line-height:1.7;
+  margin:12px 0;
+}
+
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  margin:26px 2px 12px;
+}
+.section-head h2{font-size:18px;margin:0;color:var(--text-heading)}
+.section-head span{font-size:11px;color:var(--text-muted)}
+
+.score-wrap{display:flex;align-items:center;gap:18px}
+.score-ring{
+  width:108px;
+  height:108px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:conic-gradient(var(--accent) var(--score,0%), var(--border-soft) 0);
+  position:relative;
+  flex-shrink:0;
+}
+.score-ring:before{
+  content:"";
+  position:absolute;
+  inset:8px;
+  background:var(--bg-card);
+  border-radius:50%;
+}
+.score-ring div{z-index:1;text-align:center}
+.score-ring b{display:block;font-size:29px;color:var(--text-heading)}
+.score-ring small{font-size:10px;color:var(--text-muted)}
+.score-copy strong{font-size:15px;color:var(--text-heading)}
+.score-copy p{
+  font-size:11px;
+  color:var(--text-muted);
+  line-height:1.7;
+  margin:7px 0 0;
+}
+
+.chart{width:100%;height:150px;display:block;margin-top:12px}
+.timeline{position:relative;padding:7px 0 2px 18px}
+.timeline:before{
+  content:"";
+  position:absolute;
+  left:5px;
+  top:12px;
+  bottom:12px;
+  width:1px;
+  background:var(--border-hover);
+}
+.event{
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  padding:8px 0 8px 8px;
+  font-size:12px;
+  color:var(--text-main);
+}
+.event:before{
+  content:"";
+  position:absolute;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--accent);
+  left:-16px;
+  top:14px;
+  box-shadow:0 0 8px rgba(184,134,11,.25);
+}
+.event.voice:before{background:#7a9ac4}
+.event.environment:before{background:#7a9a7a}
+.event.snore:before{background:var(--accent)}
+.event small{color:var(--text-muted)}
+
+.history-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid var(--border-soft);
+  gap:12px;
+}
+.history-item:last-child{border-bottom:0}
+.history-date{font-size:13px;font-weight:600;color:var(--text-heading)}
+.history-meta{font-size:11px;color:var(--text-muted);margin-top:5px}
+.empty{
+  text-align:center;
+  padding:38px 15px;
+  color:var(--text-muted);
+  font-size:12px;
+  line-height:1.8;
+}
+.empty .emoji{font-size:32px;margin-bottom:10px;color:var(--accent);opacity:.6}
+
+/* 应用内底部 Tab 导航，保持不变 */
+.app > nav{
+  position:fixed;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(520px,100%);
+  padding:10px 22px calc(10px + env(safe-area-inset-bottom));
+  display:flex;
+  justify-content:space-around;
+  background:var(--bg-nav);
+  backdrop-filter:blur(14px);
+  border-top:1px solid var(--border-soft);
+  z-index:10;
+}
+.nav-btn{
+  background:none;
+  color:var(--text-muted);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  font-size:10px;
+  min-width:66px;
+  padding:4px;
+}
+.nav-btn .ni{font-size:19px}
+.nav-btn.active{color:var(--accent)}
+
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:95px;
+  transform:translate(-50%,12px);
+  opacity:0;
+  pointer-events:none;
+  background:var(--bg-card);
+  border:1px solid var(--border-soft);
+  padding:11px 15px;
+  border-radius:14px;
+  font-size:12px;
+  z-index:30;
+  transition:.25s;
+  max-width:90%;
+  text-align:center;
+  color:var(--text-main);
+  box-shadow:var(--shadow-soft);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal-back{
+  position:fixed;
+  inset:0;
+  background:rgba(60,45,25,.35);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  z-index:40;
+}
+.modal-back.show{display:flex}
+.modal{
+  background:var(--bg-card);
+  border:1px solid var(--border-soft);
+  border-radius:22px;
+  padding:22px;
+  width:min(100%,390px);
+  box-shadow:var(--shadow-hover);
+}
+.modal h3{margin:0 0 8px;color:var(--text-heading)}
+.modal p{font-size:12px;color:var(--text-muted);line-height:1.8}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions button{flex:1}
+
+footer{text-align:center;color:var(--text-muted);font-size:10px;padding:22px 0 4px}
+
+@media(min-width:600px){
+  body{padding:20px 0}
+  .app{
+    border:1px solid var(--border-soft);
+    border-radius:28px;
+    min-height:calc(100vh - 40px);
+    box-shadow:var(--shadow-soft);
+  }
+}
+
+@media(max-width:640px){
+  .site-navbar{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:12px;
+  }
+  .site-nav-links{gap:20px;width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航（与首页风格统一） -->
+<div class="site-nav-shell">
+  <div class="site-nav-container">
+    <nav class="site-navbar" aria-label="个人网站主导航">
+      <a href="index.html" class="site-logo">佐佐</a>
+      <ul class="site-nav-links">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="简历.html">简历</a></li>
+        <li><a href="作品.html" class="active" aria-current="page">作品</a></li>
+        <li><a href="联系我.html">联系我</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo">☾</div>
+    <div>
+      <strong>MoonSleep</strong>
+      <small>月 眠 · SLEEP GENTLY</small>
+    </div>
+  </div>
+  <button class="icon-btn" id="helpBtn" aria-label="使用说明">?</button>
+</header>
+
+<section id="homeView" class="view active">
+  <div class="hero">
+    <div class="eyebrow">A QUIETER NIGHT STARTS HERE</div>
+    <h1>今晚，安心睡个好觉。</h1>
+    <p>把手机放在枕边，让月眠帮你留意夜里的声音。醒来后，再一起看看昨晚发生了什么。</p>
+  </div>
+  <div class="moon-scene">
+    <div class="moon-glow"></div>
+    <div class="orbit"></div>
+    <div class="moon"></div>
+    <span class="star s1">✦</span>
+    <span class="star s2">✧</span>
+    <span class="star s3">·</span>
+    <span class="star s4">✦</span>
+  </div>
+  <button class="primary" id="startBtn">☾　开始睡眠监测</button>
+  <p class="hint">建议连接电源，将手机放在枕边约 30–50 cm 处，并保持此页面在前台、屏幕常亮。</p>
+  <div class="card">
+    <div class="card-title"><span>今晚的小提示</span><span class="pill">轻松开始</span></div>
+    <p class="muted small" style="line-height:1.8;margin:10px 0 0">月眠只在这台设备的浏览器里分析声音特征，不会上传录音或创建账号。请避免把手机放在被子或枕头下面。</p>
+  </div>
+  <div class="section-head">
+    <h2>最近一晚</h2>
+    <span id="lastNightLabel">还没有记录</span>
+  </div>
+  <div id="lastNightCard"></div>
+</section>
+
+<section id="monitorView" class="view">
+  <div class="hero">
+    <div class="eyebrow">NIGHT MONITORING</div>
+    <h1>晚安，正在记录。</h1>
+    <p>放松下来吧，月眠正在留意周围的声音。</p>
+  </div>
+  <div class="card" style="text-align:center;padding:19px 17px">
+    <div class="status-line" style="justify-content:center">
+      <i class="dot"></i><span id="monitorStatus">麦克风正在工作</span>
+    </div>
+    <div class="record-visual"><div class="pulse"><span>☾</span></div></div>
+    <div class="timer" id="elapsed">00:00:00</div>
+    <div class="muted small">本次监测时长</div>
+    <canvas class="wave" id="waveCanvas" width="600" height="100"></canvas>
+    <div class="stat-grid three" style="margin-top:12px;text-align:left">
+      <div class="stat"><div class="label">人声</div><div class="value" id="liveVoice">0</div><div class="small muted">段</div></div>
+      <div class="stat"><div class="label">环境声音</div><div class="value" id="liveEnvironment">0</div><div class="small muted">段</div></div>
+      <div class="stat"><div class="label">鼾声</div><div class="value" id="liveSnore">0</div><div class="small muted">段</div></div>
+    </div>
+    <div class="small muted" style="text-align:center;margin-top:12px">实时环境音量：<b id="liveNoise">—</b> / 100</div>
+  </div>
+  <div class="alert" id="monitorAlert">请保持页面打开并尽量不要锁屏。部分手机在切换应用或省电时可能暂停麦克风采集。</div>
+  <button class="primary" id="stopBtn" style="background:var(--btn-bg)">结束本次监测</button>
+  <p class="hint">检测结果仅供个人观察，不用于诊断睡眠呼吸障碍。</p>
+</section>
+
+<section id="reportView" class="view">
+  <div class="hero">
+    <div class="eyebrow">YOUR NIGHT IN REVIEW</div>
+    <h1 id="reportTitle">昨晚的睡眠报告</h1>
+    <p id="reportDate" class="muted"></p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>鼾声强度参考评分</span><span class="pill">生活化参考</span></div>
+    <div class="score-wrap" style="margin-top:18px">
+      <div class="score-ring" id="scoreRing">
+        <div><b id="scoreValue">—</b><small>参考分</small></div>
+      </div>
+      <div class="score-copy">
+        <strong id="scoreText">等待生成报告</strong>
+        <p id="scoreDesc">分数越高，代表本次监测到的鼾声特征越明显。它不是医学评分。</p>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><div class="label">本次监测时长</div><div class="value" id="rDuration">—</div></div>
+    <div class="stat"><div class="label">鼾声事件</div><div class="value" id="rEvents">—</div></div>
+    <div class="stat"><div class="label">人声事件</div><div class="value" id="rVoiceEvents">—</div></div>
+    <div class="stat"><div class="label">环境声音事件</div><div class="value" id="rEnvironmentEvents">—</div></div>
+    <div class="stat"><div class="label">鼾声累计时长</div><div class="value" id="rSnoreDuration">—</div></div>
+    <div class="stat"><div class="label">平均环境音量</div><div class="value" id="rNoise">—</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>整晚环境声音变化</span><span class="small muted">相对音量</span></div>
+    <canvas id="noiseChart" class="chart" width="600" height="240"></canvas>
+    <div class="small muted">数值为设备麦克风采集到的相对音量，并非校准分贝值。</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>声音事件时间轴</span><span class="small muted" id="eventCountLabel">0 段事件</span></div>
+    <div id="eventTimeline" class="timeline"><div class="muted small">本次暂未记录到明显声音事件。</div></div>
+    <div class="small muted" style="margin-top:10px">蓝色：人声　绿色：环境声音　金色：鼾声</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>鼾声次数分布</span><span class="small muted">按监测时段</span></div>
+    <canvas id="snoreChart" class="chart" width="600" height="210"></canvas>
+  </div>
+  <button class="secondary" id="backHomeBtn" style="width:100%">返回首页</button>
+  <p class="hint">声音分析由浏览器实时完成。监测时长不等于实际睡眠时长；结果容易受到手机距离、房间回声、风扇和其他声音影响。</p>
+</section>
+
+<section id="historyView" class="view">
+  <div class="hero">
+    <div class="eyebrow">YOUR SLEEP JOURNAL</div>
+    <h1>每一晚，都有迹可循。</h1>
+    <p>所有记录只保存在当前浏览器中。清除浏览器数据可能导致历史报告丢失。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span>历史睡眠报告</span><span class="pill" id="historyCount">0 晚</span></div>
+    <div id="historyList">
+      <div class="empty"><div class="emoji">☾</div>这里还空空的。<br>完成第一次监测后，报告就会出现在这里。</div>
+    </div>
+  </div>
+  <button class="secondary" id="exportBtn" style="width:100%">导出本地记录备份（JSON）</button>
+  <p class="hint">导出文件仅包含统计结果和事件时间，不包含原始录音。</p>
+</section>
+
+<nav>
+  <button class="nav-btn active" data-view="homeView"><span class="ni">⌂</span>今晚</button>
+  <button class="nav-btn" data-view="reportView"><span class="ni">◷</span>报告</button>
+  <button class="nav-btn" data-view="historyView"><span class="ni">▤</span>历史</button>
+</nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">使用说明</h3>
+    <p id="modalText">将手机放在枕边，点击开始后允许麦克风权限。请保持屏幕常亮和页面在前台。声音通过本机 YAMNet 模型实时分类，不上传录音；首次使用需要联网下载识别组件和模型。</p>
+    <div class="modal-actions">
+      <button class="secondary" id="modalCancel">知道了</button>
+      <button class="primary" id="modalOk">好的</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=> {
+'use strict';
+
+const $=id=>document.getElementById(id);
+const DB_NAME='moonsleep-local-db', STORE='nights';
+
+let db,
+    stream=null,
+    audioCtx=null,
+    analyser=null,
+    source=null,
+    processor=null,
+    silentGain=null,
+    classifier=null,
+    pcmBuffer=[],
+    raf=0,
+    session=null,
+    startAt=0,
+    elapsedTimer=null,
+    noiseBucket=[],
+    lastBucketAt=0,
+    frameCount=0,
+    monitorStarted=false,
+    lastClassifyAt=0;
+
+const nowISO=()=>new Date().toISOString();
+
+const fmtDuration=s=>{
+  s=Math.max(0,Math.floor(s));
+  let h=Math.floor(s/3600),
+      m=Math.floor(s%3600/60),
+      sec=s%60;
+  return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
+};
+
+const fmtShort=s=>{
+  s=Math.max(0,Math.floor(s));
+  let h=Math.floor(s/3600),
+      m=Math.floor(s%3600/60);
+  return h?`${h}小时${m}分`:`${m}分钟`;
+};
+
+const timeAt=ms=>new Date(ms).toLocaleTimeString('zh-CN',{
+  hour:'2-digit',
+  minute:'2-digit',
+  second:'2-digit',
+  hour12:false
+});
+
+function toast(msg){
+  $('toast').textContent=msg;
+  $('toast').classList.add('show');
+  setTimeout(()=>$('toast').classList.remove('show'),2600);
+}
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded=()=>{
+      const d=req.result;
+      if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function saveNight(n){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(n);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+function allNights(){
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction(STORE).objectStore(STORE).getAll();
+    req.onsuccess=()=>resolve(req.result.sort((a,b)=>b.startedAt-a.startedAt));
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function getNight(id){
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction(STORE).objectStore(STORE).get(id);
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  if(id==='historyView')renderHistory();
+  if(id==='homeView')renderLastNight();
+  if(id==='reportView'&&session?.report)renderReport(session.report);
+}
+
+function modal(title,text,ok='知道了'){
+  $('modalTitle').textContent=title;
+  $('modalText').textContent=text;
+  $('modalOk').textContent=ok;
+  $('modal').classList.add('show');
+}
+
+function drawWave(data){
+  const c=$('waveCanvas'),
+        ctx=c.getContext('2d'),
+        w=c.width,
+        h=c.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.beginPath();
+  for(let i=0;i<data.length;i++){
+    let x=i/(data.length-1)*w,
+        y=h/2+data[i]*h*.38;
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle='#b8860b';
+  ctx.lineWidth=3;
+  ctx.lineCap='round';
+  ctx.stroke();
+}
+
+function noiseLevel(data){
+  let sum=0;
+  for(let i=0;i<data.length;i++){
+    let v=(data[i]-128)/128;
+    sum+=v*v;
+  }
+  return Math.sqrt(sum/data.length);
+}
+
+const MODEL_URL='https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/latest/yamnet.tflite';
+const MP_BUNDLE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@latest/audio_bundle.mjs';
+const MP_WASM='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@latest/wasm';
+
+async function loadSoundClassifier(){
+  if(classifier)return classifier;
+  $('monitorStatus').textContent='正在加载声音识别模型';
+  const {AudioClassifier,FilesetResolver}=await import(MP_BUNDLE);
+  const audioFiles=await FilesetResolver.forAudioTasks(MP_WASM);
+  classifier=await AudioClassifier.createFromOptions(audioFiles,{
+    baseOptions:{modelAssetPath:MODEL_URL,delegate:'CPU'},
+    maxResults:15
+  });
+  return classifier;
+}
+
+const VOICE_LABELS=new Set([
+  'Speech','Conversation','Child speech','Narration, monologue','Whispering',
+  'Shout','Bellow','Yell','Screaming','Laughter','Baby laughter','Giggle',
+  'Crying, sobbing','Singing','Choir','Rapping','Humming','Groan','Grunt',
+  'Cough','Throat clearing','Sneeze','Sniff','Chatter','Speech babble',
+  'Babbling','Breathing','Wheeze','Gasp','Pant','Snort'
+]);
+
+function categoryName(c){
+  return c.categoryName||c.displayName||c.category_name||'';
+}
+
+function classifySoundWindow(samples,windowEnd){
+  if(!classifier||!session)return;
+  try{
+    const result=classifier.classify(samples,16000);
+    const first=Array.isArray(result)?result[0]:result;
+    const categories=first?.classifications?.[0]?.categories||[];
+    if(!categories.length)return;
+
+    const sorted=categories
+      .map(c=>({name:categoryName(c),score:c.score||0}))
+      .sort((a,b)=>b.score-a.score);
+
+    const snore=sorted.find(c=>c.name.toLowerCase()==='snoring');
+    const voice=sorted.filter(c=>VOICE_LABELS.has(c.name)).sort((a,b)=>b.score-a.score)[0];
+    const topOther=sorted.find(c=>
+      c.name &&
+      !VOICE_LABELS.has(c.name) &&
+      c.name.toLowerCase()!=='snoring' &&
+      c.name.toLowerCase()!=='silence'
+    );
+
+    let picked=null;
+
+    // Scores are model confidence-like outputs, not calibrated probabilities.
+    if(snore&&snore.score>=.16&&snore.score>=(voice?.score||0)*.9){
+      picked={type:'snore',label:'疑似鼾声',score:snore.score};
+    }else if(voice&&voice.score>=.22){
+      picked={type:'voice',label:voice.name,score:voice.score};
+    }else if(topOther&&topOther.score>=.20){
+      picked={type:'environment',label:topOther.name,score:topOther.score};
+    }
+
+    if(!picked)return;
+
+    const start=Math.max(0,windowEnd-975-session.startedAt),
+          end=Math.max(start,windowEnd-session.startedAt);
+
+    const list=session.soundEvents;
+    const previous=list[list.length-1];
+
+    if(previous&&previous.type===picked.type&&start-previous.end<=2200){
+      previous.end=end;
+      previous.duration=previous.end-previous.start;
+      if(picked.score>previous.score)previous.label=picked.label;
+      previous.score=Math.max(previous.score,picked.score);
+    }else{
+      list.push({
+        type:picked.type,
+        label:picked.label,
+        start,end,
+        duration:end-start,
+        score:picked.score
+      });
+    }
+
+    const counts={
+      voice:list.filter(e=>e.type==='voice').length,
+      environment:list.filter(e=>e.type==='environment').length,
+      snore:list.filter(e=>e.type==='snore').length
+    };
+
+    $('liveVoice').textContent=counts.voice;
+    $('liveEnvironment').textContent=counts.environment;
+    $('liveSnore').textContent=counts.snore;
+
+    session.events=list
+      .filter(e=>e.type==='snore')
+      .map(e=>({start:e.start,end:e.end,duration:e.duration,peak:e.score}));
+  }catch(e){
+    console.warn('Audio classification error',e);
+    $('monitorStatus').textContent='声音识别暂时遇到问题';
+  }
+}
+
+function setupClassifierInput(){
+  // Request a 16 kHz context so the classifier receives its native mono sample rate.
+  if(audioCtx.sampleRate!==16000){
+    throw new Error('当前浏览器未能创建 16 kHz 音频环境，请更新 Android Chrome 后重试。');
+  }
+  processor=audioCtx.createScriptProcessor(4096,1,1);
+  silentGain=audioCtx.createGain();
+  silentGain.gain.value=0;
+
+  processor.onaudioprocess=e=>{
+    if(!session)return;
+    const input=e.inputBuffer.getChannelData(0);
+    for(let i=0;i<input.length;i++)pcmBuffer.push(input[i]);
+    while(pcmBuffer.length>=15600){
+      const chunk=new Float32Array(pcmBuffer.splice(0,15600));
+      classifySoundWindow(chunk,Date.now());
+    }
+  };
+
+  source.connect(processor);
+  processor.connect(silentGain);
+  silentGain.connect(audioCtx.destination);
+}
+
+function loop(){
+  if(!analyser||!session)return;
+  const td=new Uint8Array(analyser.fftSize);
+  analyser.getByteTimeDomainData(td);
+
+  const level=noiseLevel(td),
+        now=Date.now();
+
+  noiseBucket.push(level);
+
+  if(now-lastBucketAt>=30000){
+    const avg=noiseBucket.reduce((a,b)=>a+b,0)/(noiseBucket.length||1);
+    session.noise.push({t:now-session.startedAt,v:avg});
+    noiseBucket=[];
+    lastBucketAt=now;
+  }
+
+  $('liveNoise').textContent=Math.round(level*100);
+
+  if(frameCount++%2===0){
+    drawWave(Array.from(td).filter((_,i)=>i%8===0).map(v=>(v-128)/128));
+  }
+
+  raf=requestAnimationFrame(loop);
+}
+
+async function startMonitoring(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    modal('当前浏览器暂不支持','请使用较新版本的 Android Chrome，并通过 HTTPS 地址打开网页。');
+    return;
+  }
+  if(!window.isSecureContext){
+    modal('需要安全连接','浏览器只允许在 HTTPS 网站或 localhost 环境调用麦克风。请先部署到 HTTPS 静态托管地址。');
+    return;
+  }
+
+  try{
+    $('startBtn').disabled=true;
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        channelCount:1,
+        echoCancellation:false,
+        noiseSuppression:false,
+        autoGainControl:false
+      },
+      video:false
+    });
+
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+    await audioCtx.resume();
+
+    if(audioCtx.sampleRate!==16000){
+      throw new Error('浏览器未能提供 16 kHz 音频采样率。');
+    }
+
+    $('monitorStatus').textContent='正在准备声音识别模型';
+    await loadSoundClassifier();
+
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=2048;
+    analyser.smoothingTimeConstant=.72;
+
+    source=audioCtx.createMediaStreamSource(stream);
+    source.connect(analyser);
+
+    const started=Date.now();
+
+    session={
+      id:String(started),
+      startedAt:started,
+      endedAt:null,
+      duration:0,
+      events:[],
+      soundEvents:[],
+      noise:[],
+      status:'recording',
+      interrupted:false
+    };
+
+    startAt=started;
+    lastBucketAt=started;
+    noiseBucket=[];
+    pcmBuffer=[];
+    frameCount=0;
+    monitorStarted=true;
+
+    setupClassifierInput();
+
+    $('liveSnore').textContent='0';
+    $('liveVoice').textContent='0';
+    $('liveEnvironment').textContent='0';
+    $('liveNoise').textContent='—';
+    $('monitorStatus').textContent='AI 声音识别正在运行';
+    $('monitorAlert').textContent='已启用本机声音分类。人声、环境声音和疑似鼾声会分别记录；请保持页面在前台。';
+
+    showView('monitorView');
+    loop();
+    elapsedTimer=setInterval(updateElapsed,1000);
+    toast('声音识别已启动，晚安。');
+  }catch(e){
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    if(audioCtx){try{await audioCtx.close()}catch(_){}}
+    stream=null;
+    audioCtx=null;
+    analyser=null;
+    source=null;
+    processor=null;
+    silentGain=null;
+    $('startBtn').disabled=false;
+    modal('暂时无法启动声音识别',e.message||'模型加载失败。请检查网络连接后重试。');
+  }
+}
+
+function updateElapsed(){
+  if(!session)return;
+  const sec=(Date.now()-session.startedAt)/1000;
+  $('elapsed').textContent=fmtDuration(sec);
+}
+
+async function stopMonitoring(reason='manual'){
+  if(!session)return;
+
+  cancelAnimationFrame(raf);
+  clearInterval(elapsedTimer);
+
+  const ended=Date.now();
+
+  session.endedAt=ended;
+  session.duration=Math.max(0,Math.floor((ended-session.startedAt)/1000));
+  session.status='complete';
+  session.interrupted=reason!=='manual';
+
+  if(noiseBucket.length){
+    session.noise.push({
+      t:ended-session.startedAt,
+      v:noiseBucket.reduce((a,b)=>a+b,0)/noiseBucket.length
+    });
+    noiseBucket=[];
+  }
+
+  session.events=session.soundEvents
+    .filter(e=>e.type==='snore')
+    .map(e=>({start:e.start,end:e.end,duration:e.duration,peak:e.score}));
+
+  if(processor){
+    processor.onaudioprocess=null;
+    try{processor.disconnect()}catch(_){}
+  }
+  if(silentGain){
+    try{silentGain.disconnect()}catch(_){}
+  }
+
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(audioCtx){try{await audioCtx.close()}catch(e){}}
+
+  stream=null;
+  audioCtx=null;
+  analyser=null;
+  source=null;
+  processor=null;
+  silentGain=null;
+  pcmBuffer=[];
+  monitorStarted=false;
+  $('startBtn').disabled=false;
+
+  session.report=makeReport(session);
+  await saveNight(session);
+  renderReport(session);
+  showView('reportView');
+  toast('这晚的声音报告已经整理好了。');
+  session=null;
+}
+
+function makeReport(n){
+  const ev=n.events,
+        noise=n.noise,
+        eventsPerHour=ev.length/(Math.max(n.duration,60)/3600),
+        peak=ev.reduce((a,e)=>Math.max(a,e.peak||0),0);
+
+  const score=Math.min(100,Math.round(eventsPerHour*9+peak*45));
+  let level=score<15?'很安静':score<40?'偶有鼾声':score<70?'鼾声较明显':'鼾声比较频繁';
+
+  const avg=noise.length?noise.reduce((a,p)=>a+p.v,0)/noise.length:0;
+
+  const hourly=Array.from({length:6},(_,i)=>({label:`${i*2}-${i*2+2}h`,count:0}));
+  ev.forEach(e=>{
+    let h=Math.floor(e.start/3600000);
+    let slot=Math.min(5,Math.floor(h/2));
+    hourly[slot].count++;
+  });
+
+  return {
+    score,
+    level,
+    avgNoise:avg,
+    snoreDuration:ev.reduce((a,e)=>a+e.duration,0),
+    hourly
+  };
+}
+
+function renderReport(n){
+  if(!n)return;
+  const r=n.report||makeReport(n),
+        soundEvents=n.soundEvents||(n.events||[]).map(e=>({
+          ...e,
+          type:'snore',
+          label:'旧版鼾声记录',
+          score:e.peak||0
+        })),
+        counts={
+          voice:soundEvents.filter(e=>e.type==='voice').length,
+          environment:soundEvents.filter(e=>e.type==='environment').length,
+          snore:soundEvents.filter(e=>e.type==='snore').length
+        };
+
+  $('reportTitle').textContent='昨晚的睡眠报告';
+  $('reportDate').textContent=new Date(n.startedAt).toLocaleString('zh-CN',{
+    year:'numeric',
+    month:'long',
+    day:'numeric',
+    hour:'2-digit',
+    minute:'2-digit'
+  })+' 开始';
+
+  $('scoreValue').textContent=r.score;
+  $('scoreRing').style.setProperty('--score',r.score+'%');
+  $('scoreText').textContent=r.level;
+  $('scoreDesc').textContent=n.interrupted
+    ?'本次监测可能发生中断，评分仅反映已采集到的片段。'
+    :'根据模型识别到的鼾声事件生成，仅供个人观察。';
+
+  $('rDuration').textContent=fmtShort(n.duration);
+  $('rEvents').textContent=counts.snore+' 段';
+  $('rVoiceEvents').textContent=counts.voice+' 段';
+  $('rEnvironmentEvents').textContent=counts.environment+' 段';
+  $('rSnoreDuration').textContent=(r.snoreDuration/1000).toFixed(1)+' 秒';
+  $('rNoise').textContent=Math.round(r.avgNoise*100)+'/100';
+
+  $('eventCountLabel').textContent=soundEvents.length+' 段声音事件';
+
+  $('eventTimeline').innerHTML=soundEvents.length
+    ?soundEvents.map(e=>`
+      <div class="event ${e.type}">
+        <span>${timeAt(n.startedAt+e.start)}
+          <small>· ${e.type==='snore'?'鼾声':e.type==='voice'?'人声':'环境声音'} · ${(e.duration/1000).toFixed(1)} 秒</small>
+        </span>
+        <small>${e.label} · 模型分 ${Math.round(e.score*100)}</small>
+      </div>`).join('')
+    :'<div class="muted small">本次暂未记录到明显声音事件。</div>';
+
+  drawLineChart($('noiseChart'),n.noise.map(p=>p.v),'#b8860b');
+  drawBarChart($('snoreChart'),r.hourly);
+}
+
+function drawLineChart(canvas,values,color){
+  const ctx=canvas.getContext('2d'),
+        w=canvas.width,
+        h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#e8ddcc';
+  ctx.lineWidth=1;
+
+  for(let i=1;i<4;i++){
+    ctx.beginPath();
+    ctx.moveTo(20,i*h/4);
+    ctx.lineTo(w-12,i*h/4);
+    ctx.stroke();
+  }
+
+  if(!values.length){
+    ctx.fillStyle='#8a7d6b';
+    ctx.font='22px sans-serif';
+    ctx.fillText('暂无声音数据',w/2-70,h/2);
+    return;
+  }
+
+  const max=Math.max(.04,...values)*1.2;
+
+  ctx.beginPath();
+  values.forEach((v,i)=>{
+    const x=20+(w-38)*(values.length===1?.5:i/(values.length-1)),
+          y=h-22-(h-45)*v/max;
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle=color;
+  ctx.lineWidth=3;
+  ctx.lineJoin='round';
+  ctx.stroke();
+
+  ctx.lineTo(w-18,h-22);
+  ctx.lineTo(20,h-22);
+  ctx.closePath();
+  ctx.fillStyle='rgba(184,134,11,.08)';
+  ctx.fill();
+
+  ctx.fillStyle='#8a7d6b';
+  ctx.font='18px sans-serif';
+  ctx.fillText('开始',18,h-2);
+  ctx.fillText('结束',w-58,h-2);
+}
+
+function drawBarChart(canvas,data){
+  const ctx=canvas.getContext('2d'),
+        w=canvas.width,
+        h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  const max=Math.max(1,...data.map(d=>d.count));
+  const gap=15,
+        bw=(w-50)/data.length-gap;
+
+  data.forEach((d,i)=>{
+    let x=24+i*(bw+gap),
+        bh=(h-55)*d.count/max;
+    ctx.fillStyle='#b8860b';
+    ctx.globalAlpha=.75;
+    ctx.beginPath();
+    ctx.roundRect(x,h-34-bh,bw,bh,8);
+    ctx.fill();
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#8a7d6b';
+    ctx.font='16px sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(d.label,x+bw/2,h-8);
+    if(d.count){
+      ctx.fillStyle='#3f352a';
+      ctx.fillText(d.count,x+bw/2,h-42-bh);
+    }
+  });
+}
+
+async function renderHistory(){
+  const items=await allNights();
+  $('historyCount').textContent=items.length+' 晚';
+  $('historyList').innerHTML=items.length
+    ?items.map(n=>`
+      <div class="history-item">
+        <div>
+          <div class="history-date">${new Date(n.startedAt).toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})}</div>
+          <div class="history-meta">${fmtShort(n.duration)} · 鼾声 ${(n.soundEvents||[]).filter(e=>e.type==='snore').length} 段 · 人声 ${(n.soundEvents||[]).filter(e=>e.type==='voice').length} 段 · 环境 ${(n.soundEvents||[]).filter(e=>e.type==='environment').length} 段</div>
+        </div>
+        <button class="secondary" data-open="${n.id}" style="padding:9px 12px;font-size:11px">查看报告　›</button>
+      </div>`).join('')
+    :'<div class="empty"><div class="emoji">☾</div>这里还空空的。<br>完成第一次监测后，报告就会出现在这里。</div>';
+}
+
+async function renderLastNight(){
+  const items=await allNights();
+
+  if(!items.length){
+    $('lastNightLabel').textContent='还没有记录';
+    $('lastNightCard').innerHTML='';
+    return;
+  }
+
+  const n=items[0];
+
+  $('lastNightLabel').textContent='最近一次';
+  $('lastNightCard').innerHTML=`
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:var(--text-heading)">${new Date(n.startedAt).toLocaleDateString('zh-CN',{month:'long',day:'numeric'})} · ${n.report?.level||'已完成'}</div>
+        <div class="muted small" style="margin-top:6px">${fmtShort(n.duration)} · 鼾声 ${(n.soundEvents||[]).filter(e=>e.type==='snore').length} 段 · 人声 ${(n.soundEvents||[]).filter(e=>e.type==='voice').length} 段 · 环境 ${(n.soundEvents||[]).filter(e=>e.type==='environment').length} 段</div>
+      </div>
+      <button class="secondary" id="latestReportBtn">查看报告　›</button>
+    </div>`;
+
+  $('latestReportBtn').onclick=()=>openReport(n.id);
+}
+
+async function openReport(id){
+  const n=await getNight(id);
+  if(!n)return;
+  renderReport(n);
+  showView('reportView');
+}
+
+$('startBtn').addEventListener('click',startMonitoring);
+
+$('stopBtn').addEventListener('click',()=>modal('结束今晚的监测？','结束后会立即整理并保存本次报告。','结束监测'));
+
+$('modalOk').addEventListener('click',()=>{
+  const wasStop=$('modalTitle').textContent==='结束今晚的监测？';
+  $('modal').classList.remove('show');
+  if(wasStop)stopMonitoring('manual');
+});
+
+$('modalCancel').addEventListener('click',()=>$('modal').classList.remove('show'));
+
+$('helpBtn').onclick=()=>modal(
+  '怎么使用月眠？',
+  '点击开始并允许麦克风权限。将手机放在枕边 30–50 cm，连接电源，保持页面在前台且尽量不要锁屏。检测使用本机运行的 YAMNet 声音分类模型，不保存原始录音，也不会上传云端；首次加载模型需要联网。'
+);
+
+$('backHomeBtn').onclick=()=>showView('homeView');
+
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+$('historyList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-open]');
+  if(b)openReport(b.dataset.open);
+});
+
+$('exportBtn').onclick=async()=>{
+  const items=await allNights(),
+        blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),
+        url=URL.createObjectURL(blob),
+        a=document.createElement('a');
+  a.href=url;
+  a.download='moonsleep-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.addEventListener('visibilitychange',()=>{
+  if(!session)return;
+  if(document.hidden){
+    $('monitorAlert').textContent='页面已切到后台。部分设备可能暂停声音采集，请尽快返回本页面并检查监测状态。';
+    $('monitorStatus').textContent='页面在后台';
+  }else if(audioCtx?.state==='running'){
+    $('monitorAlert').textContent='页面已回到前台。请确认麦克风仍在工作。';
+    $('monitorStatus').textContent='麦克风正在工作';
+  }
+});
+
+window.addEventListener('pagehide',()=>{
+  if(session){
+    session.interrupted=true;
+    session.status='interrupted';
+    try{
+      localStorage.setItem('moonsleep_interrupted',JSON.stringify({
+        startedAt:session.startedAt,
+        at:Date.now()
+      }));
+    }catch(e){}
+  }
+});
+
+(async()=>{
+  try{
+    db=await openDB();
+    await renderLastNight();
+  }catch(e){
+    toast('本地数据库暂不可用，请检查浏览器存储权限。');
+  }
+  if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
